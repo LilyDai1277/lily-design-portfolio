@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lily's Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #F6F6F6;
+      --text:      #1A1A1A;
+      --btn-bg:    #1A1A1A;
+      --btn-txt:   #FFFFFF;
+      --header-h:  88px;
+      --footer-h:  88px;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 16px;
+    }
+
+    /* ═══════════════════════════════════════
+       DIAGONAL STRIPE BACKGROUND
+    ═══════════════════════════════════════ */
+    .stripe-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-color: var(--bg);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 28px,
+        rgba(0, 0, 0, 0.045) 28px,
+        rgba(0, 0, 0, 0.045) 29px
+      );
+    }
+
+    /* ═══════════════════════════════════════
+       FADE-IN OVERLAY (entry animation)
+    ═══════════════════════════════════════ */
+    #entry-overlay {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      z-index: 50;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 600ms ease;
+    }
+    #entry-overlay.is-gone { opacity: 0; }
+
+    /* ═══════════════════════════════════════
+       HEADER — fixed top
+    ═══════════════════════════════════════ */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--header-h);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 60px;
+      background: var(--bg);
+    }
+
+    .nav-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .label {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      text-transform: uppercase;
+      white-space: nowrap;
+      letter-spacing: 0;
+    }
+
+    .logo {
+      font-family: 'Nothing You Could Do', cursive;
+      font-size: 24px;
+      font-weight: 400;
+      color: #000;
+      white-space: nowrap;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .btn-icon {
+      width: 24px;
+      height: 24px;
+      background: var(--btn-bg);
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+      transition: opacity 0.2s;
+    }
+    .btn-icon:hover { opacity: 0.75; }
+
+    .btn-pill {
+      background: var(--btn-bg);
+      color: var(--btn-txt);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 24px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .btn-pill:hover { opacity: 0.8; }
+
+    .btn-menu {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      text-transform: uppercase;
+      background: none;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .btn-menu:hover { opacity: 0.5; }
+
+    /* ═══════════════════════════════════════
+       FOOTER — fixed bottom
+    ═══════════════════════════════════════ */
+    .site-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: var(--footer-h);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 60px;
+      background: transparent;
+    }
+
+    .scroll-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* .site-main removed — replaced by .pages-track panel system */
+
+    /* ═══════════════════════════════════════
+       PAGE 3 — CARDS
+    ═══════════════════════════════════════ */
+    .cards-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .info-card {
+      display: flex;
+      width: 448px;
+      height: 313px;
+      padding: 32px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 32px;
+      border-radius: 4px;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+      background: #FFF;
+      flex-shrink: 0;
+    }
+
+    .card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-family: 'Google Sans Flex', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      color: #000;
+      line-height: 1;
+    }
+
+    .card-body {
+      font-family: 'Google Sans Flex', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      color: #000;
+      line-height: 1.65;
+    }
+
+    .card-tools {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-tool {
+      font-family: 'Google Sans Flex', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      color: rgba(0, 0, 0, 0.35);
+      line-height: 1.65;
+    }
+
+    /* ═══════════════════════════════════════
+       CONTENT BOX — 1440px canvas, padded
+       Top: 191px, Right: 127px, Bottom: 190px, Left: 126px
+       (relative to the 1440px container; we adapt via clamp)
+    ═══════════════════════════════════════ */
+    .content-wrap {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: clamp(40px, 13.3vw, 191px)
+               clamp(24px, 8.8vw, 127px)
+               clamp(40px, 13.2vw, 190px)
+               clamp(24px, 8.75vw, 126px);
+      opacity: 0;
+      animation: fadeUp 0.8s cubic-bezier(0.16,1,0.3,1) 0.5s forwards;
+    }
+
+    /* ─── Title ─── */
+    .portfolio-title {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(36px, 5vw, 72px);
+      font-weight: 500;
+      color: #000;
+      letter-spacing: -0.01em;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .title-asterisk {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ─── Divider ─── */
+    .divider {
+      display: block;
+      width: 100%;
+      height: 1px;
+      background: #000;
+      margin: 28px 0 36px;
+    }
+
+    /* ─── Body text ─── */
+    .portfolio-body {
+      font-family: 'DM Mono', monospace;
+      font-size: clamp(14px, 1.25vw, 18px);
+      font-weight: 400;
+      color: #000;
+      line-height: 1.75;
+      letter-spacing: 0;
+      max-width: 680px;
+    }
+
+    .portfolio-body p + p {
+      margin-top: 1.4em;
+    }
+
+    /* ═══════════════════════════════════════
+       KEYFRAMES
+    ═══════════════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ═══════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════ */
+    @media (max-width: 1023px) {
+      .site-header,
+      .site-footer { padding: 0 32px; }
+      .nav-actions { gap: 20px; }
+      .btn-pill { padding: 7px 18px; }
+    }
+
+    @media (max-width: 767px) {
+      :root {
+        --header-h: 64px;
+        --footer-h: 56px;
+      }
+      .site-header,
+      .site-footer { padding: 0 20px; }
+      .label { font-size: 13px; }
+      .logo { font-size: 20px; }
+      .btn-pill { font-size: 13px; padding: 6px 14px; }
+      .btn-menu, .btn-icon { display: none; }
+    }
+
+    /* ═══════════════════════════════════════
+       SHOWCASE SECTION (Page 4)
+    ═══════════════════════════════════════ */
+    .showcase-section {
+      display: flex;
+      flex-direction: column;
+      padding: 40px 60px;
+      gap: 40px;
+      align-items: flex-end;
+      width: 100%;
+    }
+
+    .showcase-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 92px;
+    }
+
+    .filter-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      padding: 4px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,0.18);
+      background: #F2F0EE;
+      color: #1A1A1A;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+    .filter-btn:hover { transform: scale(1.04); }
+    .filter-btn.active {
+      background: #1A1A1A;
+      color: #fff;
+      border-color: #1A1A1A;
+    }
+
+    .image-showcase {
+      display: flex;
+      gap: 3px;
+      align-items: flex-start;
+      align-self: stretch;
+    }
+
+    .showcase-item {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .item-label {
+      font-size: 16px;
+      font-weight: 500;
+      color: #1A1A1A;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.3s cubic-bezier(0.16,1,0.3,1),
+                  transform 0.3s cubic-bezier(0.16,1,0.3,1);
+    }
+    .showcase-item:hover .item-label {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .showcase-block {
+      background: #0D0D0E;
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), opacity 0.3s;
+      opacity: 0.88;
+    }
+    .showcase-block:hover {
+      transform: scaleY(1.03) translateY(-3px);
+      opacity: 1;
+    }
+
+    /* ═══════════════════════════════════════
+       CONTACT SECTION (Page 5)
+    ═══════════════════════════════════════ */
+    .contact-pg {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+    }
+
+    .contact-spacer-top  { flex: 322; }
+    .contact-spacer-bottom { flex: 234; }
+
+    .contact-section {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 40px;
+      align-self: stretch;
+    }
+
+    .contact-divider {
+      width: 100%;
+      height: 1px;
+      background: rgba(0,0,0,0.15);
+    }
+
+    .contact-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+      padding: 0 60px;
+      align-self: stretch;
+    }
+
+    .contact-desc {
+      font-size: 16px;
+      font-weight: 400;
+      color: rgba(0,0,0,0.45);
+      line-height: 1.6;
+    }
+
+    .contact-methods {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .contact-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border: 1px solid rgba(0,0,0,0.18);
+      white-space: nowrap;
+      cursor: default;
+      transition: border-color 0.2s, transform 0.25s cubic-bezier(0.16,1,0.3,1);
+    }
+    .contact-row:hover {
+      border-color: #1A1A1A;
+      transform: translateX(4px);
+    }
+
+    .contact-label { font-size: 16px; font-weight: 500; color: #1A1A1A; }
+    .contact-value { font-size: 16px; font-weight: 500; color: #1A1A1A; }
+
+    /* Footer: Back button */
+    .back-hint {
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .back-hint.visible { display: flex; }
+    .scroll-hint.hidden { display: none; }
+
+    /* ═══════════════════════════════════════
+       PAGE PANELS — full-viewport slide
+    ═══════════════════════════════════════ */
+    .pages-track {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      width: 100%;
+      height: calc(100vh - var(--header-h) - var(--footer-h));
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform;
+      z-index: 10;
+    }
+    .page-panel {
+      width: 100%;
+      height: calc(100vh - var(--header-h) - var(--footer-h));
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Diagonal stripe background ─── -->
+  <div class="stripe-bg"></div>
+
+  <!-- ─── Entry white-fade overlay ─── -->
+  <div id="entry-overlay"></div>
+
+  <!-- ─── HEADER ─── -->
+  <header class="site-header">
+    <div class="nav-info">
+      <span class="label">BASED IN</span>
+      <span class="label"><span id="clock-display">00:00</span> , CET – HANZHOU , CHINA</span>
+    </div>
+
+    <span class="logo" aria-label="Lily's Design">Lily's Design</span>
+
+    <div class="nav-actions">
+      <button class="btn-icon" aria-label="Toggle theme">
+        <svg width="12" height="7" viewBox="0 0 12 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 3.5C2 2.12 3.12 1 4.5 1H7.5C8.88 1 10 2.12 10 3.5C10 4.88 8.88 6 7.5 6H4.5C3.12 6 2 4.88 2 3.5Z"
+                stroke="white" stroke-width="1.2" fill="none"/>
+        </svg>
+      </button>
+      <button class="btn-pill">CONTRACT ME</button>
+      <button class="btn-menu">MENU</button>
+    </div>
+  </header>
+
+  <!-- ─── PAGE PANELS ─── -->
+  <div class="pages-track" id="pages-track">
+
+    <!-- Page 1 -->
+    <div class="page-panel" style="background-color:var(--bg);background-image:repeating-linear-gradient(-45deg,transparent,transparent 28px,rgba(0,0,0,0.045) 28px,rgba(0,0,0,0.045) 29px)">
+      <div class="content-wrap">
+
+        <!-- Title -->
+        <h1 class="portfolio-title">
+          Hi I'm Lilly_
+          <span class="title-asterisk" aria-hidden="true">
+            <!-- Sparkle / asterisk SVG -->
+            <svg width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="24" y1="4"  x2="24" y2="44" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="4"  y1="24" x2="44" y2="24" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="9.37" y1="9.37" x2="38.63" y2="38.63" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="38.63" y1="9.37" x2="9.37" y2="38.63" stroke="#000" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </h1>
+
+        <!-- Divider -->
+        <span class="divider"></span>
+
+        <!-- Body text -->
+        <div class="portfolio-body">
+          <p>This is my portfolio, featuring my past work projects.</p>
+          <p>
+            Recently, I've also started diving into coding and AI tools,<br>
+            and I've included those new experiments here as well. This<br>
+            website itself is also my latest work.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Page 3 -->
+    <div class="page-panel" style="background: var(--bg);">
+      <div class="cards-wrap">
+
+        <!-- Card 1: Specialty -->
+        <div class="info-card">
+          <div class="card-top">
+            <h2 class="card-title">Specialty</h2>
+            <p class="card-body">
+              End-to-end design across web, app & C-end products<br>
+              Design systems: component libraries, variables & tokens<br>
+              3D UI integration for immersive web experiences UI/UX<br>
+              with a focus on international products
+            </p>
+          </div>
+          <div class="card-tools">
+            <span class="card-tool">Figma — Full-process design & prototyping</span>
+            <span class="card-tool">Spline — 3D & interactive UI design</span>
+            <span class="card-tool">Adobe Creative Suite — Visual & graphic design</span>
+          </div>
+        </div>
+
+        <!-- Card 2: What I can do -->
+        <div class="info-card">
+          <div class="card-top">
+            <h2 class="card-title">What I can do</h2>
+            <p class="card-body">
+              Take a design from Figma to a live, interactive page<br>
+              independently Solid foundation in HTML & CSS, clear on<br>
+              the designer-developer boundary Exploring coding and<br>
+              AI tools to expand design possibilities
+            </p>
+          </div>
+          <div class="card-tools">
+            <span class="card-tool">Claude Code — Building & shipping</span>
+            <span class="card-tool">Figma AI — Design acceleration</span>
+            <span class="card-tool">Spline AI & Omma — AI-powered 3D creation</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Page 4: Showcase -->
+    <div class="page-panel" id="panel-showcase" style="background:var(--bg)">
+      <section class="showcase-section">
+
+        <div class="showcase-controls">
+          <button class="filter-btn active" onclick="setFilter(this)">website</button>
+          <button class="filter-btn"        onclick="setFilter(this)">app</button>
+          <button class="filter-btn"        onclick="setFilter(this)">others</button>
+        </div>
+
+        <div class="image-showcase">
+          <div class="showcase-item" style="flex:272 1 0;">
+            <div class="showcase-block" style="width:100%;height:149px;"></div>
+            <span class="item-label">Featured Project</span>
+          </div>
+          <div class="showcase-item" style="flex:156 1 0;">
+            <div class="showcase-block" style="width:100%;height:165px;"></div>
+            <span class="item-label">Project Title</span>
+          </div>
+          <div class="showcase-item" style="flex:156 1 0;">
+            <div class="showcase-block" style="width:100%;height:165px;"></div>
+            <span class="item-label">Project Title</span>
+          </div>
+          <div class="showcase-item" style="flex:255 1 0;">
+            <div class="showcase-block" style="width:100%;height:149px;"></div>
+            <span class="item-label">Project Title</span>
+          </div>
+          <div class="showcase-item" style="flex:154 1 0;">
+            <div class="showcase-block" style="width:100%;height:163px;"></div>
+            <span class="item-label">Project Title</span>
+          </div>
+          <div class="showcase-item" style="flex:155 1 0;">
+            <div class="showcase-block" style="width:100%;height:149px;"></div>
+            <span class="item-label">Project Title</span>
+          </div>
+          <div class="showcase-item" style="flex:154 1 0;">
+            <div class="showcase-block" style="width:100%;height:121px;"></div>
+            <span class="item-label">Project Title</span>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- Page 5: Contact -->
+    <div class="page-panel contact-pg" style="background:var(--bg)">
+      <div class="contact-spacer-top"></div>
+
+      <section class="contact-section">
+        <div class="contact-divider"></div>
+        <div class="contact-inner">
+          <p class="contact-desc">This is my portfolio, featuring my past work projects. Recently, I've also started diving into coding and AI tools,</p>
+          <div class="contact-methods">
+            <div class="contact-row">
+              <span class="contact-label">Email：</span>
+              <span class="contact-value">daixingli0904@qq.com</span>
+            </div>
+            <div class="contact-row">
+              <span class="contact-label">Wechat：</span>
+              <span class="contact-value">Vir_Dailili</span>
+            </div>
+            <div class="contact-row">
+              <span class="contact-label">Call me：</span>
+              <span class="contact-value">19884156940</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="contact-spacer-bottom"></div>
+    </div>
+
+  </div>
+
+  <!-- ─── FOOTER ─── -->
+  <footer class="site-footer">
+    <div class="nav-info">
+      <span class="label">WORKING IN</span>
+      <span class="label">HANZHOU , CHINA</span>
+    </div>
+
+    <div class="scroll-hint" id="scroll-hint">
+      <span class="label" style="white-space:pre">Scroll  Down To Discover</span>
+      <div style="display:flex;align-items:center;animation:bounce 2s ease-in-out 1.5s infinite" aria-hidden="true">
+        <svg width="24" height="28" viewBox="0 0 24 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0.5" y="0.5" width="23" height="27" rx="5.5" stroke="#1A1A1A" stroke-width="1"/>
+          <path d="M8 12.5L12 17L16 12.5" stroke="#1A1A1A" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="back-hint" id="back-hint">
+      <span class="label">Back</span>
+      <div style="display:flex;align-items:center;" aria-hidden="true">
+        <svg width="24" height="28" viewBox="0 0 24 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0.5" y="0.5" width="23" height="27" rx="5.5" stroke="#1A1A1A" stroke-width="1"/>
+          <path d="M8 15.5L12 11L16 15.5" stroke="#1A1A1A" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+  </footer>
+
+<style>
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(5px); }
+  }
+</style>
+
+<script>
+  /* ── Entry fade-in: remove white overlay ── */
+  window.addEventListener('load', () => {
+    requestAnimationFrame(() => {
+      document.getElementById('entry-overlay').classList.add('is-gone');
+    });
+  });
+
+  /* ── Live clock ── */
+  const clockEl = document.getElementById('clock-display');
+  function tick() {
+    const now = new Date();
+    clockEl.textContent =
+      String(now.getHours()).padStart(2, '0') + ':' +
+      String(now.getMinutes()).padStart(2, '0');
+  }
+  tick();
+  setInterval(tick, 30_000);
+
+  /* ── Showcase filter ── */
+  function setFilter(btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  /* ── Page wheel navigation ── */
+  (function () {
+    const track   = document.getElementById('pages-track');
+    const overlay = document.getElementById('entry-overlay');  // 复用白色遮罩做退出过渡
+
+    const PANEL_HEIGHT = () =>
+      window.innerHeight -
+      parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h')) -
+      parseInt(getComputedStyle(document.documentElement).getPropertyValue('--footer-h'));
+
+    let currentPage = 0;   // 0=页2, 1=页3, 2=页4 showcase, 3=页5 contact
+    const TOTAL_PAGES = 4;
+    let isAnimating = false;
+
+    const scrollHintEl = document.getElementById('scroll-hint');
+    const backHintEl   = document.getElementById('back-hint');
+
+    function updateFooter(index) {
+      if (index === TOTAL_PAGES - 1) {
+        scrollHintEl.classList.add('hidden');
+        backHintEl.classList.add('visible');
+      } else {
+        scrollHintEl.classList.remove('hidden');
+        backHintEl.classList.remove('visible');
+      }
+    }
+
+    function goToPage(index) {
+      if (index < 0 || index >= TOTAL_PAGES || index === currentPage) return;
+      isAnimating = true;
+      currentPage = index;
+      track.style.transform = `translateY(${-index * PANEL_HEIGHT()}px)`;
+      updateFooter(index);
+      track.addEventListener('transitionend', () => { isAnimating = false; }, { once: true });
+    }
+
+    // 退出到页1：白色遮罩渐入 → 跳转
+    function goBackToHero() {
+      if (isAnimating) return;
+      isAnimating = true;
+      overlay.style.transition = 'opacity 600ms ease';
+      overlay.style.opacity = '1';
+      overlay.style.pointerEvents = 'all';
+      setTimeout(() => { window.location.href = 'index.html'; }, 650);
+    }
+
+    window.addEventListener('wheel', (e) => {
+      if (isAnimating) return;
+      if (e.deltaY < 0 && currentPage === 0) goBackToHero();   // 页2 向上 → 页1
+      if (e.deltaY > 0 && currentPage === 0) goToPage(1);      // 页2 向下 → 页3
+      if (e.deltaY < 0 && currentPage === 1) goToPage(0);      // 页3 向上 → 页2
+      if (e.deltaY > 0 && currentPage === 1) goToPage(2);      // 页3 向下 → 页4 showcase
+      if (e.deltaY < 0 && currentPage === 2) goToPage(1);      // 页4 向上 → 页3
+      if (e.deltaY > 0 && currentPage === 2) goToPage(3);      // 页4 向下 → 页5 contact
+      if (e.deltaY < 0 && currentPage === 3) goToPage(2);      // 页5 向上 → 页4
+    }, { passive: true });
+
+    // 窗口缩放时修正偏移
+    window.addEventListener('resize', () => {
+      track.style.transition = 'none';
+      track.style.transform = `translateY(${-currentPage * PANEL_HEIGHT()}px)`;
+      requestAnimationFrame(() => { track.style.transition = ''; });
+    });
+  })();
+</script>
+</body>
+</html>

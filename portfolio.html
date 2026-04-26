@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lily's Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500&display=swap" rel="stylesheet" />
+  <script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.27/build/spline-viewer.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* ── Figma Design Tokens ────────────────────────── */
+      /* brand */
+      --brand-1: #F2F0EE;
+      --brand-2: #F5CDAF;
+      --brand-3: #F6F6F6;
+      /* UI/bg */
+      --bg-page:  #F5F5F5;
+      --bg-white: #FFFFFF;
+      /* UI/text */
+      --text-primary:   #1A1A1A;
+      --text-secondary: #666666;
+      --text-disabled:  #CCCCCC;
+      --text-inverse:   #FFFFFF;
+      /* UI/border */
+      --border-default: #E5E5E5;
+      /* aliases */
+      --block-bg:       var(--brand-3);       /* #F6F6F6 */
+      --block-border:   var(--border-default); /* #E5E5E5 */
+      --card-border:    var(--border-default); /* #E5E5E5 */
+      --menu-bg:        var(--brand-3);        /* #F6F6F6 */
+      --btn-default-bg: var(--brand-1);        /* #F2F0EE */
+      --showcase-dark:  #0D0D0E;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-page); /* #F5F5F5 */
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       SCROLL-REVEAL BASE STATES
+    ══════════════════════════════════════════════════════ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1),
+                  transform 0.7s cubic-bezier(0.16,1,0.3,1);
+    }
+    .reveal.from-left  { transform: translateX(-32px); }
+    .reveal.from-right { transform: translateX(32px); }
+    .reveal.visible {
+      opacity: 1;
+      transform: translate(0,0);
+    }
+    /* stagger via inline --d custom prop */
+    .reveal { transition-delay: var(--d, 0ms); }
+
+    /* ══════════════════════════════════════════════════════
+       HEADER
+    ══════════════════════════════════════════════════════ */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 100px;
+      padding: 40px 60px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-page);
+      z-index: 200;
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .header-left {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      line-height: normal;
+      white-space: nowrap;
+      opacity: 0;
+      animation: hdrFadeLeft 0.7s cubic-bezier(0.16,1,0.3,1) 0.1s forwards;
+    }
+
+    @keyframes hdrFadeLeft {
+      from { opacity:0; transform: translateX(-16px); }
+      to   { opacity:1; transform: translateX(0); }
+    }
+
+    .header-logo {
+      font-family: 'Nothing You Could Do', cursive;
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--text-primary);
+      text-decoration: none;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      opacity: 0;
+      animation: hdrFadeDown 0.8s cubic-bezier(0.16,1,0.3,1) 0.25s forwards;
+    }
+
+    @keyframes hdrFadeDown {
+      from { opacity:0; transform: translateX(-50%) translateY(-10px); }
+      to   { opacity:1; transform: translateX(-50%) translateY(0); }
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      opacity: 0;
+      animation: hdrFadeRight 0.7s cubic-bezier(0.16,1,0.3,1) 0.4s forwards;
+    }
+
+    @keyframes hdrFadeRight {
+      from { opacity:0; transform: translateX(16px); }
+      to   { opacity:1; transform: translateX(0); }
+    }
+
+    .header-icon {
+      width: 40px; height: 40px;
+      border-radius: 100px;
+      background: #1a1a1a;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    .header-icon:hover { opacity: 0.7; transform: scale(0.93); }
+
+    .btn-contract {
+      font-size: 16px;
+      font-weight: 500;
+      color: #fff;
+      background: var(--text-primary);
+      border: 1px solid var(--text-primary);
+      padding: 12px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.22s, color 0.22s;
+    }
+    .btn-contract:hover {
+      background: transparent;
+      color: var(--text-primary);
+    }
+
+    .btn-menu {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .btn-menu:hover { opacity: 0.5; }
+
+    /* ══════════════════════════════════════════════════════
+       MENU OVERLAY
+    ══════════════════════════════════════════════════════ */
+    .menu-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 199;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .menu-overlay.open { opacity: 1; pointer-events: all; }
+
+    .menu-backdrop { position: absolute; inset: 0; }
+
+    .menu-panel {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 480px;
+      background: var(--menu-bg);
+      border-left: 1px solid var(--card-border);
+      border-top: 1px solid var(--card-border);
+      padding: 83px 0 0 60px;
+      transform: translateX(100%);
+      transition: transform 0.45s cubic-bezier(0.16,1,0.3,1);
+    }
+    .menu-overlay.open .menu-panel { transform: translateX(0); }
+
+    .menu-items {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .menu-items a {
+      font-size: 32px;
+      font-weight: 500;
+      color: #000;
+      text-decoration: none;
+      text-transform: uppercase;
+      line-height: normal;
+      white-space: nowrap;
+      display: block;
+      transition: opacity 0.2s, letter-spacing 0.3s cubic-bezier(0.16,1,0.3,1);
+      letter-spacing: 0em;
+    }
+    .menu-items a:hover {
+      opacity: 0.45;
+      letter-spacing: 0.06em;
+    }
+    .menu-items a.is-active { text-decoration: underline; text-underline-offset: 5px; }
+
+    /* Menu items stagger in when overlay opens */
+    .menu-overlay.open .menu-items a {
+      animation: menuItemIn 0.5s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .menu-overlay.open .menu-items a:nth-child(1) { animation-delay: 0.15s; }
+    .menu-overlay.open .menu-items a:nth-child(2) { animation-delay: 0.22s; }
+    .menu-overlay.open .menu-items a:nth-child(3) { animation-delay: 0.29s; }
+
+    @keyframes menuItemIn {
+      from { opacity:0; transform: translateX(24px); }
+      to   { opacity:1; transform: translateX(0); }
+    }
+
+    /* ══════════════════════════════════════════════════════
+       HERO / ANIMATION SECTION
+    ══════════════════════════════════════════════════════ */
+    #hero {
+      position: relative;
+      /* tall enough to hold 920×720 Spline + top margin + breathing room */
+      min-height: calc(min(920px, 65vw) * 720 / 920 + 140px);
+      margin-top: 100px;
+      overflow: visible;   /* never clip the 3D object */
+    }
+
+    /* Color-block grid — covers full 1440px wide, same height as hero */
+    .animation-frame {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100vw;
+      height: 100%;
+      pointer-events: none; /* let clicks through to Spline */
+    }
+
+    /* ── 颜色块 (color block) ── */
+    .cb {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: var(--block-bg);
+      border: 1px solid var(--block-border);
+      opacity: 0;
+      transition: background 0.6s ease, opacity 0.5s ease;
+    }
+    .cb.lit { background: var(--brand-2); } /* #F5CDAF warm peach */
+
+    /* ── Spline — viewport-relative, always fully visible ── */
+    .spline-wrap {
+      position: relative;
+      margin: 60px auto 0;   /* clears the nav, auto = horizontal center */
+      width: min(920px, 65vw);
+      aspect-ratio: 920 / 720;
+      height: auto;
+      overflow: visible;     /* never crop the 3D object */
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+      animation: splineIn 1s cubic-bezier(0.16,1,0.3,1) 0.5s forwards;
+    }
+    @keyframes splineIn {
+      to { opacity:1; transform: translateY(0) scale(1); }
+    }
+    .spline-wrap spline-viewer {
+      width: 100%; height: 100%;
+      display: block;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       ABOUT / PORTFOLIO SECTION
+       Figma: y=913, h=874 → gap from hero=13px
+    ══════════════════════════════════════════════════════ */
+    #about {
+      position: relative;
+      height: 874px;
+      background: var(--bg-white); /* white panel on page bg */
+      margin-top: 13px;
+    }
+
+    .profile-container {
+      position: absolute;
+      left: 382px;
+      top: 178px;
+    }
+
+    .img-col {
+      position: absolute;
+      width: 172px;
+      display: flex;
+      flex-direction: column;
+    }
+    .img-col.left  { left: 0;    top: 0; gap: 128px; }
+    .img-col.right { left: 504px; top: 0; gap: 116px; }
+
+    .profile-img {
+      width: 172px;
+      height: 134px;
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--border-default);
+      transition: transform 0.45s cubic-bezier(0.16,1,0.3,1);
+    }
+    .profile-img:hover { transform: scale(1.04); }
+    .profile-img img {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+
+    .profile-text-col {
+      position: absolute;
+      left: 252px;
+      top: 53px;
+      width: 172px;
+      display: flex;
+      flex-direction: column;
+      gap: 35px;
+    }
+
+    .greeting-text {
+      font-size: 22px; font-weight: 500;
+      color: var(--text-primary); line-height: normal;
+    }
+    .about-body {
+      font-size: 14px; font-weight: 400;
+      line-height: 26px; color: var(--text-secondary);
+    }
+
+    /* ══════════════════════════════════════════════════════
+       FEATURES SECTION
+       Figma: y=1995, h=313 → gap from about-end(1787)=208px
+    ══════════════════════════════════════════════════════ */
+    #features {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 313px;
+      margin-top: 208px;
+      background: var(--bg-page);
+    }
+
+    .features-container {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feature-card {
+      background: var(--bg-white);
+      border: 1px solid var(--card-border);
+      border-radius: 4px;
+      width: 448px; height: 313px;
+      padding: 32px;
+      display: flex;
+      align-items: flex-start;
+      flex-shrink: 0;
+      transition: transform 0.35s cubic-bezier(0.16,1,0.3,1),
+                  border-color 0.25s,
+                  box-shadow 0.35s cubic-bezier(0.16,1,0.3,1);
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--text-secondary);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.06);
+    }
+
+    .feature-card-inner {
+      display: flex; flex-direction: column;
+      gap: 16px; width: 384px;
+    }
+    .feature-card h3 {
+      font-size: 16px; font-weight: 500;
+      color: var(--text-primary); line-height: normal;
+    }
+    .feature-card p {
+      font-size: 14px; font-weight: 400;
+      line-height: 26px; color: var(--text-secondary);
+    }
+
+    /* ══════════════════════════════════════════════════════
+       SHOWCASE SECTION
+       Figma: y=2565, h=405 → gap from features-end(2308)=257px
+    ══════════════════════════════════════════════════════ */
+    #showcase {
+      padding: 40px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+      align-items: flex-end;
+      align-self: stretch;
+      margin-top: 257px;
+      background: var(--bg-page);
+    }
+
+    .showcase-controls {
+      display: flex; flex-direction: column;
+      gap: 8px; width: 92px;
+      margin-right: 60px;
+    }
+
+    .filter-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px; font-weight: 500;
+      padding: 4px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-default);
+      background: var(--btn-default-bg);
+      color: var(--text-primary);
+      cursor: pointer; text-align: center;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+    .filter-btn:hover { transform: scale(1.04); }
+    .filter-btn.active {
+      background: var(--text-primary);
+      color: var(--text-inverse);
+      border-color: var(--text-primary);
+    }
+
+    .image-showcase {
+      display: flex;
+      gap: 3px;
+      align-items: flex-start;
+      align-self: stretch;
+    }
+
+    .showcase-first {
+      display: flex; flex-direction: column;
+      gap: 16px; align-items: center; flex-shrink: 0;
+    }
+
+    .featured-label {
+      font-size: 16px; font-weight: 500;
+      color: var(--text-primary);
+      text-decoration: underline; text-underline-offset: 3px;
+      text-align: center;
+    }
+
+    .showcase-block {
+      background: var(--showcase-dark);
+      flex-shrink: 0;
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1),
+                  opacity 0.3s;
+      opacity: 0.88;
+    }
+    .showcase-block:hover {
+      transform: scaleY(1.03) translateY(-3px);
+      opacity: 1;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       CONTACT SECTION
+       Figma: y=3227, h=230 → gap from showcase-end(2970)=257px
+    ══════════════════════════════════════════════════════ */
+    #contact {
+      position: relative;
+      margin-top: 257px;
+      background: var(--bg-page);
+    }
+
+    .contact-divider {
+      width: 100%; height: 1px;
+      background: var(--border-default);
+    }
+
+    .contact-inner {
+      display: flex; flex-direction: column;
+      gap: 40px; padding: 42px 60px 60px;
+    }
+
+    .contact-desc {
+      font-size: 16px; font-weight: 400;
+      color: var(--text-secondary); line-height: normal;
+    }
+
+    .contact-methods {
+      display: flex; flex-direction: column;
+      gap: 8px; align-items: flex-start;
+    }
+
+    .contact-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-default);
+      padding: 8px 16px;
+      white-space: nowrap;
+      transition: border-color 0.2s, transform 0.25s cubic-bezier(0.16,1,0.3,1);
+      cursor: default;
+    }
+    .contact-row:hover {
+      border-color: var(--text-primary);
+      transform: translateX(4px);
+    }
+
+    .contact-label, .contact-value {
+      font-size: 16px; font-weight: 500;
+      color: var(--text-primary); line-height: normal;
+    }
+
+    .contact-icon {
+      width: 24px; height: 24px;
+      background: var(--text-disabled); flex-shrink: 0;
+    }
+
+    /* ══════════════════════════════════════════════════════
+       FOOTER
+       Figma: y=3623, h=120 → gap from contact-end(3457)=166px
+    ══════════════════════════════════════════════════════ */
+    footer {
+      height: 120px;
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 40px 60px;
+      margin-top: 166px;
+      border-top: 1px solid var(--border-default);
+      background: var(--bg-page);
+    }
+
+    .footer-left {
+      font-size: 16px; font-weight: 500;
+      color: var(--text-primary); line-height: normal;
+    }
+
+    .footer-right {
+      display: flex; align-items: center;
+      gap: 8px; font-size: 16px; font-weight: 500;
+      color: var(--text-primary); white-space: nowrap;
+    }
+
+    .scroll-icon {
+      width: 24px; height: 29px;
+      display: flex; align-items: flex-start; justify-content: center;
+      animation: arrowBounce 1.8s ease-in-out infinite;
+    }
+    @keyframes arrowBounce {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(5px); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────────────── -->
+<header>
+  <div class="header-left">
+    BASED IN<br>13:12 , CET - HANZHOU , CHINA
+  </div>
+  <a href="#" class="header-logo">Lily's Design</a>
+  <div class="header-right">
+    <button class="header-icon" aria-label="minimize">
+      <svg width="16" height="2" viewBox="0 0 16 2" fill="none">
+        <path d="M1 1H15" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <a href="mailto:daixingli0904@qq.com" class="btn-contract">CONTRACT ME</a>
+    <button class="btn-menu" id="menu-toggle">MENU</button>
+  </div>
+</header>
+
+<!-- ── MENU OVERLAY ───────────────────────────────────── -->
+<div class="menu-overlay" id="menu-overlay">
+  <div class="menu-backdrop" id="menu-backdrop"></div>
+  <div class="menu-panel">
+    <nav class="menu-items">
+      <a href="#hero"     class="is-active" onclick="closeMenu()">Home</a>
+      <a href="#about"                       onclick="closeMenu()">About ME</a>
+      <a href="#showcase"                    onclick="closeMenu()">portfolio</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ── HERO / ANIMATION SECTION ───────────────────────── -->
+<section id="hero">
+  <div class="animation-frame" id="anim-frame">
+    <!-- 颜色块 (color blocks) injected by JS at exact Figma positions -->
+    <!-- Spline 3D scene — replaces spline动效占位 placeholder -->
+    <div class="spline-wrap">
+      <spline-viewer
+        url="https://prod.spline.design/LRg31FaR9SsiOweG/scene.splinecode"
+        loading-anim-type="none"
+        style="width:100%;height:100%;"
+      ></spline-viewer>
+    </div>
+  </div>
+</section>
+
+<!-- ── ABOUT / PORTFOLIO SECTION ──────────────────────── -->
+<section id="about">
+  <div class="profile-container">
+
+    <div class="img-col left">
+      <div class="profile-img reveal from-left" style="--d:0ms">
+        <img src="https://www.figma.com/api/mcp/asset/09366a47-75c8-42d7-ad43-11aa8116b36f" alt="Work 1" />
+      </div>
+      <div class="profile-img reveal from-left" style="--d:120ms">
+        <img src="https://www.figma.com/api/mcp/asset/4d473129-3501-4987-aece-43b11c11413e" alt="Work 2" />
+      </div>
+    </div>
+
+    <div class="profile-text-col">
+      <p class="greeting-text reveal" style="--d:80ms">Hi i'm Lily</p>
+      <div class="profile-img reveal" style="--d:180ms">
+        <img src="https://www.figma.com/api/mcp/asset/7c130762-6f03-4e95-88fa-f8564fc34472" alt="Work 3" />
+      </div>
+      <p class="about-body reveal" style="--d:260ms">This is my portfolio, featuring my past work projects. Recently, I've also started diving into coding and AI tools, and I've included those new experiments here as well. This website itself is also my latest work.</p>
+    </div>
+
+    <div class="img-col right">
+      <div class="profile-img reveal from-right" style="--d:40ms">
+        <img src="https://www.figma.com/api/mcp/asset/cde44a07-3662-4aaf-bc3e-e485ef9aa60e" alt="Work 4" />
+      </div>
+      <div class="profile-img reveal from-right" style="--d:160ms">
+        <img src="https://www.figma.com/api/mcp/asset/578b3c65-148b-4f91-830a-c3f81b39f53d" alt="Work 5" />
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── FEATURES SECTION ────────────────────────────────── -->
+<section id="features">
+  <div class="features-container">
+    <div class="feature-card reveal" style="--d:0ms">
+      <div class="feature-card-inner">
+        <h3>Specialty</h3>
+        <p>End-to-end design across web, app &amp; C-end products Design systems: component libraries, variables &amp; tokens 3D UI integration for immersive web experiences UI/UX with a focus on international products</p>
+      </div>
+    </div>
+    <div class="feature-card reveal" style="--d:120ms">
+      <div class="feature-card-inner">
+        <h3>What I can do</h3>
+        <p>Take a design from Figma to a live, interactive page independently Solid foundation in HTML &amp; CSS, clear on the designer-developer boundary Exploring coding and AI tools to expand design possibilities</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SHOWCASE SECTION ────────────────────────────────── -->
+<section id="showcase">
+  <div class="showcase-controls reveal from-right" style="--d:0ms">
+    <button class="filter-btn active" onclick="setFilter(this)">website</button>
+    <button class="filter-btn"        onclick="setFilter(this)">app</button>
+    <button class="filter-btn"        onclick="setFilter(this)">others</button>
+  </div>
+
+  <div class="image-showcase">
+    <div class="showcase-first">
+      <div class="showcase-block reveal" style="width:272px;height:149px;--d:0ms"></div>
+      <span class="featured-label reveal" style="--d:60ms">Featured Project</span>
+    </div>
+    <div class="showcase-block reveal" style="width:156px;height:165px;--d:60ms"></div>
+    <div class="showcase-block reveal" style="width:156px;height:165px;--d:110ms"></div>
+    <div class="showcase-block reveal" style="width:255px;height:149px;--d:160ms"></div>
+    <div class="showcase-block reveal" style="width:154px;height:163px;--d:210ms"></div>
+    <div class="showcase-block reveal" style="width:155px;height:149px;--d:260ms"></div>
+    <div class="showcase-block reveal" style="width:154px;height:121px;--d:310ms"></div>
+  </div>
+</section>
+
+<!-- ── CONTACT SECTION ─────────────────────────────────── -->
+<section id="contact">
+  <div class="contact-divider"></div>
+  <div class="contact-inner">
+    <p class="contact-desc reveal" style="--d:0ms">This is my portfolio, featuring my past work projects. Recently, I've also started diving into coding and AI tools, </p>
+    <div class="contact-methods">
+      <div class="contact-row reveal from-left" style="--d:60ms">
+        <span class="contact-label">Email：</span>
+        <span class="contact-value">daixingli0904@qq.com</span>
+        <div class="contact-icon"></div>
+      </div>
+      <div class="contact-row reveal from-left" style="--d:130ms">
+        <span class="contact-label">Wechat：</span>
+        <span class="contact-value">Vir_Dailili</span>
+      </div>
+      <div class="contact-row reveal from-left" style="--d:200ms">
+        <span class="contact-label">Call me：</span>
+        <span class="contact-value">19884156940</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ──────────────────────────────────────────── -->
+<footer>
+  <div class="footer-left reveal from-left" style="--d:0ms">
+    WORKING IN<br>HANZHOU , CHINA
+  </div>
+  <div class="footer-right reveal from-right" style="--d:80ms">
+    Scroll&nbsp;&nbsp;Down To Discover
+    <span class="scroll-icon">
+      <svg width="24" height="29" viewBox="0 0 24 29" fill="none">
+        <path d="M12 4V22M12 22L4 14M12 22L20 14" stroke="#1a1a1a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+  </div>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   MENU
+══════════════════════════════════════════════════════════ */
+const overlay  = document.getElementById('menu-overlay');
+const backdrop = document.getElementById('menu-backdrop');
+
+document.getElementById('menu-toggle').addEventListener('click', () => {
+  overlay.classList.toggle('open');
+});
+backdrop.addEventListener('click', closeMenu);
+function closeMenu() { overlay.classList.remove('open'); }
+
+/* ══════════════════════════════════════════════════════════
+   SHOWCASE FILTER
+══════════════════════════════════════════════════════════ */
+function setFilter(btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+/* ══════════════════════════════════════════════════════════
+   颜色块 COLOR BLOCKS — exact Figma coordinates
+   All (x,y) are in background-frame space.
+   Offset to animation-frame: left = x+108, top = y+248
+══════════════════════════════════════════════════════════ */
+const blockCoords = [
+  [1023,159],
+  [962,220],[1084,220],[1145,220],
+  [175,221],
+  [901,280],[1084,280],
+  [114,281],[175,281],[236,281],[418,281],[478,281],[538,281],
+  [598,281],[658,281],[718,281],[779,281],[840,281],[962,281],[1023,281],[1084,281],
+  [54,341],[114,341],[175,341],[236,341],[297,341],[358,341],[418,341],[478,341],
+  [538,341],[598,341],[658,341],[718,341],[779,341],[840,341],[901,341],[962,341],
+  [1023,341],[1084,341],[1145,341],
+  [114,401],[175,401],[236,401],[297,401],[358,401],[418,401],[478,401],[538,401],
+  [598,401],[658,401],[718,401],[779,401],[840,401],[901,401],[962,401],[1023,401],
+  [1084,401],[1145,401],
+  [175,461],[236,461],[297,461],[358,461],[418,461],[478,461],[538,461],[598,461],
+  [658,461],[718,461],[779,461],[840,461],[901,461],[962,461],[1023,461],[1084,461],
+  [1145,461],[1206,461],
+  [175,521],[236,521],[297,521],[358,521],[418,521],[478,521],[538,521],[598,521],
+  [658,521],[718,521],[779,521],[840,521],[901,521],[1023,521],[1084,521],
+  [840,581],[1023,581],
+  [236,582],
+];
+
+const OX = 108, OY = 248;
+const frame = document.getElementById('anim-frame');
+const cbEls  = [];
+
+// Build blocks
+const frag = document.createDocumentFragment();
+blockCoords.forEach(([bx, by], i) => {
+  const el = document.createElement('div');
+  el.className = 'cb';
+  el.style.left = (bx + OX) + 'px';
+  el.style.top  = (by + OY) + 'px';
+  frag.appendChild(el);
+  cbEls.push(el);
+});
+frame.prepend(frag);
+
+/* ── Phase 1: cascade fade-in on page load ───────────────
+   Blocks fade in from top-right cluster → bottom-left edge,
+   simulating a diagonal reveal matching the diamond pattern.
+*/
+cbEls.forEach((el, i) => {
+  // sort key: diagonal = x + y (normalized)
+  const [bx, by] = blockCoords[i];
+  // blocks at top-right have high bx, low by → appear first
+  const diag = (bx - by) * 0.5;  // bigger = appears later (bottom-left last)
+  const sorted = [...blockCoords].map(([x,y]) => (x - y) * 0.5).sort((a,b) => b - a);
+  const rank = sorted.indexOf(sorted.find(v => Math.abs(v - diag) < 1));
+  const delay = 400 + rank * 14;  // ms
+  setTimeout(() => {
+    el.style.opacity = '1';
+  }, delay);
+});
+
+/* ── Phase 2: continuous organic "pulse" animation ────────
+   Randomly selects a block, briefly sets it to .lit state,
+   then removes .lit after a short hold. Runs on a loop with
+   variable timing to feel organic.
+*/
+function pulseBlock() {
+  const n = Math.floor(Math.random() * cbEls.length);
+  const el = cbEls[n];
+  el.classList.add('lit');
+  const hold = 400 + Math.random() * 700;
+  setTimeout(() => { el.classList.remove('lit'); }, hold);
+  // schedule next pulse
+  const gap = 80 + Math.random() * 180;
+  setTimeout(pulseBlock, gap);
+}
+// start pulses after initial cascade
+setTimeout(pulseBlock, 1200);
+
+/* ── Phase 3: periodic wave ripple ───────────────────────
+   Every ~4s a ripple sweeps diagonally across the grid
+   (top-right → bottom-left), lighting blocks in sequence.
+*/
+function triggerWave() {
+  // sort blocks by diagonal (top-right first)
+  const sorted = cbEls
+    .map((el, i) => ({ el, d: blockCoords[i][0] - blockCoords[i][1] }))
+    .sort((a, b) => b.d - a.d);
+
+  sorted.forEach(({ el }, idx) => {
+    const t = idx * 22;
+    setTimeout(() => {
+      el.classList.add('lit');
+      setTimeout(() => el.classList.remove('lit'), 500);
+    }, t);
+  });
+
+  setTimeout(triggerWave, 5000 + Math.random() * 3000);
+}
+setTimeout(triggerWave, 2500);
+
+/* ══════════════════════════════════════════════════════════
+   SCROLL REVEAL — IntersectionObserver
+══════════════════════════════════════════════════════════ */
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      revealObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lily's Design</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #F6F6F6;
+      --text:    #1A1A1A;
+      --btn-bg:  #1A1A1A;
+      --btn-txt: #FFFFFF;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      font-size: 16px;
+    }
+
+    /* ═══════════════════════════════════════
+       SPLINE — full-viewport iframe layer
+    ═══════════════════════════════════════ */
+    .spline-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    #spline-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      pointer-events: none;          /* hotzone JS toggles this */
+      transform-origin: 62% 38%;    /* 模型屏幕中心点 */
+      transition: transform 800ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #spline-iframe.is-zooming {
+      transform: scale(2.5);
+    }
+
+    /* ── Spline interaction hotzone ── */
+    .spline-hotzone {
+      position: absolute;
+      top: 80px;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 65%;
+      pointer-events: none;          /* layout anchor only, never captures events */
+      z-index: 1;
+    }
+
+    /* ═══════════════════════════════════════
+       WHITE TRANSITION OVERLAY
+    ═══════════════════════════════════════ */
+    #transition-overlay {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 600ms ease;
+    }
+
+    #transition-overlay.is-fading {
+      opacity: 1;
+    }
+
+    /* ═══════════════════════════════════════
+       UI OVERLAY
+    ═══════════════════════════════════════ */
+    .page {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      z-index: 101;
+      pointer-events: none;
+    }
+
+    /* ── NAVIGATION ── */
+    .nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 88px;
+      padding: 0 60px;
+      pointer-events: all;
+    }
+
+    .nav-info {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .label {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      text-transform: uppercase;
+      white-space: nowrap;
+      letter-spacing: 0;
+    }
+
+    .logo {
+      font-family: 'Nothing You Could Do', cursive;
+      font-size: 24px;
+      font-weight: 400;
+      color: #000;
+      white-space: nowrap;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .btn-icon {
+      width: 24px;
+      height: 24px;
+      background: var(--btn-bg);
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 0;
+      transition: opacity 0.2s;
+    }
+    .btn-icon:hover { opacity: 0.75; }
+
+    .btn-pill {
+      background: var(--btn-bg);
+      color: var(--btn-txt);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 24px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .btn-pill:hover { opacity: 0.8; }
+
+    .btn-menu {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      text-transform: uppercase;
+      background: none;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.2s;
+    }
+    .btn-menu:hover { opacity: 0.5; }
+
+    /* ── FOOTER BAR ── */
+    .foot-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+      padding: 0 60px;
+      pointer-events: all;
+    }
+
+    .scroll-hint {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-down {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: bounce 2s ease-in-out 1.5s infinite;
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════
+       KEYFRAMES
+    ═══════════════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(5px); }
+    }
+
+    .nav {
+      opacity: 0;
+      animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) 0.1s forwards;
+    }
+
+    .foot-bar {
+      opacity: 0;
+      animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) 0.3s forwards;
+    }
+
+    /* ═══════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════ */
+    @media (max-width: 1023px) {
+      .nav, .foot-bar { padding: 0 32px; }
+      .nav-actions { gap: 20px; }
+      .btn-pill { padding: 7px 18px; }
+    }
+
+    @media (max-width: 767px) {
+      .nav  { height: 64px; padding: 0 20px; }
+      .foot-bar { height: 56px; padding: 0 20px; }
+      .label { font-size: 13px; }
+      .logo { font-size: 20px; }
+      .btn-pill { font-size: 13px; padding: 6px 14px; }
+      .btn-menu, .btn-icon { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Spline: full-viewport iframe ─── -->
+  <div class="spline-bg">
+    <iframe
+      id="spline-iframe"
+      src="https://my.spline.design/-o8fR07xtjWc9pCA97Q86lqV6/"
+      allowfullscreen
+    ></iframe>
+    <div class="spline-hotzone" id="spline-hotzone"></div>
+  </div>
+
+  <!-- ─── White transition overlay ─── -->
+  <div id="transition-overlay"></div>
+
+  <!-- ─── UI overlay ─── -->
+  <div class="page" id="page-1">
+
+    <nav class="nav">
+      <div class="nav-info">
+        <span class="label">BASED IN</span>
+        <span class="label"><span id="clock-display">13:12</span> , CET – HANZHOU , CHINA</span>
+      </div>
+
+      <span class="logo" aria-label="Lily's Design">Lily's Design</span>
+
+      <div class="nav-actions">
+        <button class="btn-icon" aria-label="Toggle theme">
+          <svg width="12" height="7" viewBox="0 0 12 7" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2 3.5C2 2.12 3.12 1 4.5 1H7.5C8.88 1 10 2.12 10 3.5C10 4.88 8.88 6 7.5 6H4.5C3.12 6 2 4.88 2 3.5Z"
+                  stroke="white" stroke-width="1.2" fill="none"/>
+          </svg>
+        </button>
+        <button class="btn-pill">CONTRACT ME</button>
+        <button class="btn-menu">MENU</button>
+      </div>
+    </nav>
+
+    <div class="foot-bar">
+      <div class="nav-info">
+        <span class="label">WORKING IN</span>
+        <span class="label">HANZHOU , CHINA</span>
+      </div>
+
+      <div class="scroll-hint">
+        <span class="label" style="white-space:pre">Scroll  Down To Discover</span>
+        <div class="icon-down" aria-hidden="true">
+          <svg width="24" height="28" viewBox="0 0 24 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0.5" y="0.5" width="23" height="27" rx="5.5" stroke="#1A1A1A" stroke-width="1"/>
+            <path d="M8 12.5L12 17L16 12.5" stroke="#1A1A1A" stroke-width="1.5"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- #page-1 -->
+
+<script>
+  /* ── 跳转目标 ── */
+  const NEXT_PAGE_URL = 'page2.html';
+
+  /* ── Hotzone: iframe 默认 pointer-events:none，
+     document.mousemove 在 iframe 为 none 时可靠触发，
+     进入热区时切换为 all 让 Spline 响应交互。           ── */
+  const splineIframe  = document.getElementById('spline-iframe');
+  const splineHotzone = document.getElementById('spline-hotzone');
+
+  function isInsideHotzone(x, y) {
+    const r = splineHotzone.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  }
+
+  document.addEventListener('mousemove', (e) => {
+    splineIframe.style.pointerEvents =
+      isInsideHotzone(e.clientX, e.clientY) ? 'all' : 'none';
+  });
+
+  /* ── 滚轮触发放大 + 白色遮罩 + 跳转 ── */
+  const overlay = document.getElementById('transition-overlay');
+
+  let isAnimating = false;
+
+  function triggerTransition() {
+    if (isAnimating) return;
+    isAnimating = true;
+
+    /* 1. iframe 放大，transform-origin: 62% 38%，800ms */
+    splineIframe.classList.add('is-zooming');
+
+    /* 2. 延迟 400ms 后白色遮罩开始渐入，600ms 内不透明 */
+    setTimeout(() => {
+      overlay.style.pointerEvents = 'all'; /* 遮罩完全覆盖后阻断交互 */
+      overlay.classList.add('is-fading');
+    }, 400);
+
+    /* 3. 400ms 延迟 + 600ms 渐变 = 1000ms 后遮罩完全不透明，跳转 */
+    setTimeout(() => {
+      window.location.href = NEXT_PAGE_URL;
+    }, 1000);
+  }
+
+  window.addEventListener('wheel', (e) => {
+    if (e.deltaY > 0) triggerTransition();
+  }, { passive: true });
+
+  /* ── Live clock ── */
+  const clockEl = document.getElementById('clock-display');
+  function tick() {
+    const now = new Date();
+    clockEl.textContent =
+      String(now.getHours()).padStart(2, '0') + ':' +
+      String(now.getMinutes()).padStart(2, '0');
+  }
+  tick();
+  setInterval(tick, 30_000);
+</script>
+</body>
+</html>
